@@ -6,6 +6,13 @@ Upstream changes from [clarkzjw/starlink_exporter](https://github.com/clarkzjw/s
 
 ---
 
+## [Unreleased]
+
+- Security: bump google.golang.org/grpc 1.79.1 -> 1.86.0 (CVE-2026-33186,
+  critical, and three high advisories), golang.org/x/net 0.48.0 -> 0.65.0 and
+  golang.org/x/text 0.32.0 -> 0.45.0 (ten high advisories), plus x/sys,
+  protobuf and genproto. Builds now need Go 1.26.
+
 ## [v0.0.11] — 2026-08-04
 
 - New Prometheus metrics for dish data the exporter fetched but discarded:
