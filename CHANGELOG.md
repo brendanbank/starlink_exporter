@@ -6,7 +6,7 @@ Upstream changes from [clarkzjw/starlink_exporter](https://github.com/clarkzjw/s
 
 ---
 
-## [Unreleased]
+## [v0.0.12] — 2026-12-26
 
 - Security: bump google.golang.org/grpc 1.79.1 -> 1.86.0 (CVE-2026-33186,
   critical, and three high advisories), golang.org/x/net 0.48.0 -> 0.65.0 and
