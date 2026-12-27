@@ -6,6 +6,40 @@ Upstream changes from [clarkzjw/starlink_exporter](https://github.com/clarkzjw/s
 
 ---
 
+## [Unreleased]
+
+- Bump github.com/clarkzjw/starlink-grpc-golang v1.0.20260526 -> the
+  2026-12-15 main commit (ba169123), for dish firmware up to
+  2026.11.23.mr91993. The `v1.0.20261215` tag cannot be used: it points one
+  commit before the fix for corrupted embedded descriptors, and any binary
+  built from it panics at startup. Builds now need Go 1.26.8
+- New metrics from fields added in the 2026.11 firmware:
+  - `signal_quality`, `treat_as_metered`
+  - `obstruction_map_valid`: whether the obstruction map has converged; it
+    is false after the map is cleared
+  - `inactive_anti_rollback_version`
+  - `battery_ut_power_off_rf_idle_active`,
+    `battery_ut_insufficient_power_rf_idle_active`
+  - Battery-powered dishes: `battery_attached`, `battery_power_watt`,
+    `battery_time_to_charge_seconds`, `battery_time_to_empty_seconds`,
+    `battery_temperature_celsius`, `usbc_power_watt`, `usbc_max_power_watt`,
+    `usbc_source_detected`, `usbc_sink_detected`
+  - From `GetHistory`, `power_consumption_watt_current` and
+    `history_power_consumption_watt_avg` / `_max`, from the new
+    `power_consumption_w` buffer. On a mains-powered dish it matches
+    `power_in`
+- The battery metrics now read `power_source_stats`. The firmware moved
+  `battery_stats` there, so on current firmware
+  `starlink_dish_battery_state_of_charge` and `_is_charging` read zero without
+  this fix. The `power_source` label of `starlink_dish_battery_power_source` is
+  now lower case (`unknown`, `usbc`, `battery`, `usbc_and_battery`), as the new
+  enum names it
+- **Removed** `starlink_dish_alert_roaming`: the firmware dropped the alert,
+  so the metric would stay at 0. It is also gone from the
+  `Starlink-exporter.json` dashboard
+- New `reboot_reason` and `disablement_code` values (auto-off and power-button
+  reboots, boot errors, `OUTSIDE_HOME_REGION`) come through without changes
+
 ## [v0.0.12] — 2026-12-26
 
 - Security: bump google.golang.org/grpc 1.79.1 -> 1.86.0 (CVE-2026-33186,
