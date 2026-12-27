@@ -127,6 +127,31 @@ var (
 			"rf",
 		}, nil,
 	)
+	dishInactiveAntiRollbackVersion = prometheus.NewDesc(
+		prometheus.BuildFQName(namespace, "dish", "inactive_anti_rollback_version"),
+		"Anti rollback version of the inactive software partition",
+		[]string{"device_id"}, nil,
+	)
+	dishSignalQuality = prometheus.NewDesc(
+		prometheus.BuildFQName(namespace, "dish", "signal_quality"),
+		"Signal quality reported by the dish",
+		[]string{"device_id"}, nil,
+	)
+	dishTreatAsMetered = prometheus.NewDesc(
+		prometheus.BuildFQName(namespace, "dish", "treat_as_metered"),
+		"Dish treats the connection as metered",
+		[]string{"device_id"}, nil,
+	)
+	dishBatteryRfIdlePowerOff = prometheus.NewDesc(
+		prometheus.BuildFQName(namespace, "dish", "battery_ut_power_off_rf_idle_active"),
+		"Radio idled because the battery powered dish is powering off",
+		[]string{"device_id"}, nil,
+	)
+	dishBatteryRfIdleInsufficientPower = prometheus.NewDesc(
+		prometheus.BuildFQName(namespace, "dish", "battery_ut_insufficient_power_rf_idle_active"),
+		"Radio idled because the battery cannot supply enough power",
+		[]string{"device_id"}, nil,
+	)
 	dishIsDev = prometheus.NewDesc(
 		prometheus.BuildFQName(namespace, "dish", "is_dev"),
 		"Starlink Dish is Dev.",
@@ -343,11 +368,6 @@ var (
 		"Status of obstruction map reset",
 		[]string{"device_id"}, nil,
 	)
-	dishAlertRoaming = prometheus.NewDesc(
-		prometheus.BuildFQName(namespace, "dish", "alert_roaming"),
-		"Status of roaming",
-		[]string{"device_id"}, nil,
-	)
 	dishAlertMotorsStuck = prometheus.NewDesc(
 		prometheus.BuildFQName(namespace, "dish", "alert_motors_stuck"),
 		"Status of motor stuck",
@@ -452,6 +472,11 @@ var (
 	dishProlongedObstructionIntervalSeconds = prometheus.NewDesc(
 		prometheus.BuildFQName(namespace, "dish", "prolonged_obstruction_interval_seconds"),
 		"Average prolonged obstruction interval in seconds",
+		[]string{"device_id"}, nil,
+	)
+	dishObstructionMapValid = prometheus.NewDesc(
+		prometheus.BuildFQName(namespace, "dish", "obstruction_map_valid"),
+		"Obstruction map has fully converged; false after the map is cleared",
 		[]string{"device_id"}, nil,
 	)
 	dishProlongedObstructionValid = prometheus.NewDesc(
@@ -669,8 +694,53 @@ var (
 	)
 	dishBatteryPowerSource = prometheus.NewDesc(
 		prometheus.BuildFQName(namespace, "dish", "battery_power_source"),
-		"Power source the dish is running from",
+		"Power source the dish is running from (0 unknown, 1 usbc, 2 battery, 3 usbc_and_battery)",
 		[]string{"device_id", "power_source"}, nil,
+	)
+	dishBatteryAttached = prometheus.NewDesc(
+		prometheus.BuildFQName(namespace, "dish", "battery_attached"),
+		"Battery is attached to the dish",
+		[]string{"device_id"}, nil,
+	)
+	dishBatteryPowerWatt = prometheus.NewDesc(
+		prometheus.BuildFQName(namespace, "dish", "battery_power_watt"),
+		"Battery power in Watt",
+		[]string{"device_id"}, nil,
+	)
+	dishBatteryTimeToChargeSeconds = prometheus.NewDesc(
+		prometheus.BuildFQName(namespace, "dish", "battery_time_to_charge_seconds"),
+		"Estimated time until the battery is fully charged",
+		[]string{"device_id"}, nil,
+	)
+	dishBatteryTimeToEmptySeconds = prometheus.NewDesc(
+		prometheus.BuildFQName(namespace, "dish", "battery_time_to_empty_seconds"),
+		"Estimated time until the battery is empty",
+		[]string{"device_id"}, nil,
+	)
+	dishBatteryTemperatureCelsius = prometheus.NewDesc(
+		prometheus.BuildFQName(namespace, "dish", "battery_temperature_celsius"),
+		"Battery temperature in degrees Celsius",
+		[]string{"device_id"}, nil,
+	)
+	dishUsbcPowerWatt = prometheus.NewDesc(
+		prometheus.BuildFQName(namespace, "dish", "usbc_power_watt"),
+		"USB-C power in Watt",
+		[]string{"device_id"}, nil,
+	)
+	dishUsbcMaxPowerWatt = prometheus.NewDesc(
+		prometheus.BuildFQName(namespace, "dish", "usbc_max_power_watt"),
+		"Maximum power the USB-C supply can deliver in Watt",
+		[]string{"device_id"}, nil,
+	)
+	dishUsbcSourceDetected = prometheus.NewDesc(
+		prometheus.BuildFQName(namespace, "dish", "usbc_source_detected"),
+		"A USB-C power source is detected",
+		[]string{"device_id"}, nil,
+	)
+	dishUsbcSinkDetected = prometheus.NewDesc(
+		prometheus.BuildFQName(namespace, "dish", "usbc_sink_detected"),
+		"A USB-C power sink is detected",
+		[]string{"device_id"}, nil,
 	)
 
 	// UPSU / APS power supplies
@@ -796,6 +866,21 @@ var (
 	dishHistoryPowerWattMin = prometheus.NewDesc(
 		prometheus.BuildFQName(namespace, "dish", "history_power_watt_min"),
 		"Minimum power draw over the history window",
+		[]string{"device_id"}, nil,
+	)
+	dishPowerConsumptionWatt = prometheus.NewDesc(
+		prometheus.BuildFQName(namespace, "dish", "power_consumption_watt_current"),
+		"Latest power consumption sample in Watt",
+		[]string{"device_id"}, nil,
+	)
+	dishHistoryPowerConsumptionWattAvg = prometheus.NewDesc(
+		prometheus.BuildFQName(namespace, "dish", "history_power_consumption_watt_avg"),
+		"Average power consumption over the history window",
+		[]string{"device_id"}, nil,
+	)
+	dishHistoryPowerConsumptionWattMax = prometheus.NewDesc(
+		prometheus.BuildFQName(namespace, "dish", "history_power_consumption_watt_max"),
+		"Peak power consumption over the history window",
 		[]string{"device_id"}, nil,
 	)
 	dishHistoryPowerWattMax = prometheus.NewDesc(

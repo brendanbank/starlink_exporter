@@ -111,6 +111,7 @@ are exported. The exporter logs the refusal once and stops asking.
 **Signal Quality**
 - `starlink_dish_snr_above_noise_floor` — despite the name, `1` means the SNR is **below** the noise floor, i.e. a signal problem. The name is inherited from upstream
 - `starlink_dish_snr_persistently_low` — whether SNR is persistently low
+- `starlink_dish_signal_quality` — signal quality reported by the dish
 
 **GPS**
 - `starlink_dish_pnt_filter_convergence_state` — position/navigation/timing filter convergence state (`0` reset, `1` unconverged, `2` converged, `3` faulted, `4` invalid), with the name in a `pnt_filter_convergence_state` label
@@ -124,7 +125,8 @@ are exported. The exporter logs the refusal once and stops asking.
 
 **Dish Status**
 - `starlink_dish_initialization_duration_seconds` — time taken to initialize the dish
-- Additional obstruction detail metrics
+- Additional obstruction detail metrics, including `starlink_dish_obstruction_map_valid` (false after the map is cleared, until it converges again)
+- `starlink_dish_treat_as_metered`, `starlink_dish_inactive_anti_rollback_version`
 - Quaternion orientation values (ned2dish)
 - `starlink_dish_dl_bandwidth_restricted_reason` / `starlink_dish_ul_bandwidth_restricted_reason` — why the dish is rate limited (`1` NO_LIMIT, `2` POLICY_LIMIT, `3` USER_CUSTOM_LIMIT, `5` OVERAGE_LIMIT, `6` LOW_SPEED_POLICY_LIMIT), with the name in a `reason` label
 - `starlink_dish_reboot_reason`, `starlink_dish_swupdate_reboot_ready`, `starlink_dish_software_update_progress`, `starlink_dish_software_update_requires_reboot`, `starlink_dish_seconds_until_swupdate_reboot_possible`
@@ -134,7 +136,10 @@ are exported. The exporter logs the refusal once and stops asking.
 
 **Power Accessories**
 - `starlink_dish_plc_*` — PLC accessory state of charge, battery health, thermal throttle level, safety mode, per-port power
-- `starlink_dish_battery_state_of_charge`, `starlink_dish_battery_is_charging`, `starlink_dish_battery_power_source`
+- `starlink_dish_battery_state_of_charge`, `starlink_dish_battery_is_charging`, `starlink_dish_battery_power_source` (`power_source` label: `unknown`, `usbc`, `battery`, `usbc_and_battery`)
+- `starlink_dish_battery_attached`, `starlink_dish_battery_power_watt`, `starlink_dish_battery_time_to_charge_seconds`, `starlink_dish_battery_time_to_empty_seconds`, `starlink_dish_battery_temperature_celsius`: battery-powered dishes
+- `starlink_dish_usbc_power_watt`, `starlink_dish_usbc_max_power_watt`, `starlink_dish_usbc_source_detected`, `starlink_dish_usbc_sink_detected`
+- `starlink_dish_battery_ut_power_off_rf_idle_active` / `starlink_dish_battery_ut_insufficient_power_rf_idle_active`: radio idled for lack of battery power
 - `starlink_dish_upsu_dish_power_watt`, `starlink_dish_upsu_router_power_watt`, `starlink_dish_upsu_uptime_seconds`, `starlink_dish_aps_dish_power_watt`, `starlink_dish_aps_uptime_seconds`
 
 **Diagnostics**
@@ -155,6 +160,7 @@ aggregate the whole buffer on every scrape.
 - `starlink_dish_history_downlink_throughput_bps_avg` / `_max`, `starlink_dish_history_uplink_throughput_bps_avg` / `_max`
 - `starlink_dish_history_downlink_bytes`, `starlink_dish_history_uplink_bytes` — volume over the window
 - `starlink_dish_history_power_watt_min` / `_max`
+- `starlink_dish_power_consumption_watt_current`, `starlink_dish_history_power_consumption_watt_avg` / `_max`: from the `power_consumption_w` buffer (firmware 2026.11 and later). On a mains-powered dish it matches `power_in`
 - `starlink_dish_history_outage_count` / `starlink_dish_history_outage_seconds` — per outage `cause`
 - `starlink_dish_history_outage_max_seconds`, `starlink_dish_history_outage_switch_count`
 

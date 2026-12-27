@@ -1,9 +1,9 @@
 module github.com/clarkzjw/starlink_exporter
 
-go 1.26.0
+go 1.26.8
 
 require (
-	github.com/clarkzjw/starlink-grpc-golang v1.0.20260526
+	github.com/clarkzjw/starlink-grpc-golang v1.0.20261216-0.20261215201102-ba1691233ab6
 	github.com/prometheus/client_golang v1.23.0
 	github.com/sirupsen/logrus v1.9.3
 	google.golang.org/grpc v1.86.0
