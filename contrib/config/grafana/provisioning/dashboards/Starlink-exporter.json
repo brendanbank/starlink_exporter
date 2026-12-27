@@ -1184,18 +1184,6 @@
             "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "starlink_dish_alert_roaming{device_id=\"$device_id\"}",
-          "instant": false,
-          "legendFormat": "Roaming",
-          "range": true,
-          "refId": "H"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "editorMode": "code",
           "expr": "starlink_dish_alert_install_pending{device_id=\"$device_id\"}",
           "instant": false,
           "legendFormat": "Install Pending",

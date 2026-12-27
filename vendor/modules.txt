@@ -4,14 +4,18 @@ github.com/beorn7/perks/quantile
 # github.com/cespare/xxhash/v2 v2.3.0
 ## explicit; go 1.11
 github.com/cespare/xxhash/v2
-# github.com/clarkzjw/starlink-grpc-golang v1.0.20260526
-## explicit; go 1.24.0
+# github.com/clarkzjw/starlink-grpc-golang v1.0.20261216-0.20261215201102-ba1691233ab6
+## explicit; go 1.26.8
 github.com/clarkzjw/starlink-grpc-golang/pkg/spacex.com/api/device
 github.com/clarkzjw/starlink-grpc-golang/pkg/spacex.com/api/device/account_shard
 github.com/clarkzjw/starlink-grpc-golang/pkg/spacex.com/api/device/services/unlock/service
 github.com/clarkzjw/starlink-grpc-golang/pkg/spacex.com/api/satellites/network/ut_disablement_codes
 github.com/clarkzjw/starlink-grpc-golang/pkg/spacex.com/api/status
 github.com/clarkzjw/starlink-grpc-golang/pkg/spacex.com/api/telemetron/public/common/time
+github.com/clarkzjw/starlink-grpc-golang/pkg/spacex.com/api/telemetron/public/integrations/enums/mini2_battery_bringup_state
+github.com/clarkzjw/starlink-grpc-golang/pkg/spacex.com/api/telemetron/public/integrations/enums/mini2_battery_led_state
+github.com/clarkzjw/starlink-grpc-golang/pkg/spacex.com/api/telemetron/public/integrations/enums/mini2_dish_led_state
+github.com/clarkzjw/starlink-grpc-golang/pkg/spacex.com/api/telemetron/public/integrations/enums/user_power_source
 github.com/clarkzjw/starlink-grpc-golang/pkg/spacex.com/api/telemetron/public/integrations/ratelimitreason
 # github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822
 ## explicit

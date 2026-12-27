@@ -100,6 +100,11 @@ func (e *Exporter) Describe(ch chan<- *prometheus.Desc) {
 	ch <- dishIsDev
 	ch <- dishBootCount
 	ch <- dishAntiRollbackVersion
+	ch <- dishInactiveAntiRollbackVersion
+	ch <- dishSignalQuality
+	ch <- dishTreatAsMetered
+	ch <- dishBatteryRfIdlePowerOff
+	ch <- dishBatteryRfIdleInsufficientPower
 	ch <- dishIsHit
 
 	// Quaternion
@@ -176,6 +181,15 @@ func (e *Exporter) Describe(ch chan<- *prometheus.Desc) {
 	ch <- dishBatteryStateOfCharge
 	ch <- dishBatteryIsCharging
 	ch <- dishBatteryPowerSource
+	ch <- dishBatteryAttached
+	ch <- dishBatteryPowerWatt
+	ch <- dishBatteryTimeToChargeSeconds
+	ch <- dishBatteryTimeToEmptySeconds
+	ch <- dishBatteryTemperatureCelsius
+	ch <- dishUsbcPowerWatt
+	ch <- dishUsbcMaxPowerWatt
+	ch <- dishUsbcSourceDetected
+	ch <- dishUsbcSinkDetected
 	ch <- dishUpsuDishPower
 	ch <- dishUpsuRouterPower
 	ch <- dishUpsuUptimeSeconds
@@ -188,7 +202,6 @@ func (e *Exporter) Describe(ch chan<- *prometheus.Desc) {
 	ch <- dishLowMotorCurrent
 	ch <- dishLowerSignalThanPredicted
 	ch <- dishObstructionMapReset
-	ch <- dishAlertRoaming
 	ch <- dishAlertMotorsStuck
 	ch <- dishAlertThermalThrottle
 	ch <- dishAlertThermalShutdown
@@ -212,6 +225,7 @@ func (e *Exporter) Describe(ch chan<- *prometheus.Desc) {
 
 	// DishObstructions
 	ch <- dishPatchesValid
+	ch <- dishObstructionMapValid
 	ch <- dishCurrentlyObstructed
 	ch <- dishTimeObstructed
 	ch <- dishFractionObstructionRatio
@@ -252,6 +266,9 @@ func (e *Exporter) Describe(ch chan<- *prometheus.Desc) {
 	ch <- dishHistoryUplinkBytes
 	ch <- dishHistoryPowerWattMin
 	ch <- dishHistoryPowerWattMax
+	ch <- dishPowerConsumptionWatt
+	ch <- dishHistoryPowerConsumptionWattAvg
+	ch <- dishHistoryPowerConsumptionWattMax
 	ch <- dishHistoryOutageCount
 	ch <- dishHistoryOutageSeconds
 	ch <- dishHistoryOutageMaxSeconds
@@ -391,6 +408,21 @@ func (e *Exporter) collectDishStatus(ch chan<- prometheus.Metric, dishStatus *de
 	)
 	ch <- prometheus.MustNewConstMetric(
 		dishAntiRollbackVersion, prometheus.CounterValue, float64(dishI.GetAntiRollbackVersion()), e.DishID,
+	)
+	ch <- prometheus.MustNewConstMetric(
+		dishInactiveAntiRollbackVersion, prometheus.GaugeValue, float64(dishI.GetInactiveAntiRollbackVersion()), e.DishID,
+	)
+	ch <- prometheus.MustNewConstMetric(
+		dishSignalQuality, prometheus.GaugeValue, float64(dishStatus.GetSignalQuality()), e.DishID,
+	)
+	ch <- prometheus.MustNewConstMetric(
+		dishTreatAsMetered, prometheus.GaugeValue, flool(dishStatus.GetTreatAsMetered()), e.DishID,
+	)
+	ch <- prometheus.MustNewConstMetric(
+		dishBatteryRfIdlePowerOff, prometheus.GaugeValue, flool(dishStatus.GetBatteryUtPowerOffRfIdleActive()), e.DishID,
+	)
+	ch <- prometheus.MustNewConstMetric(
+		dishBatteryRfIdleInsufficientPower, prometheus.GaugeValue, flool(dishStatus.GetBatteryUtInsufficientPowerRfIdleActive()), e.DishID,
 	)
 	ch <- prometheus.MustNewConstMetric(
 		dishIsHit, prometheus.GaugeValue, flool(dishI.GetIsHitl()), e.DishID,
@@ -582,7 +614,10 @@ func (e *Exporter) collectDishPowerAccessories(ch chan<- prometheus.Metric, dish
 		)
 	}
 
-	battery := dishStatus.GetBatteryStats()
+	// Firmware 2026.11 moved battery_stats under power_source_stats and made
+	// the power source a status level field.
+	powerSource := dishStatus.GetPowerSourceStats()
+	battery := powerSource.GetBatteryStats()
 	ch <- prometheus.MustNewConstMetric(
 		dishBatteryStateOfCharge, prometheus.GaugeValue, float64(battery.GetStateOfCharge()), e.DishID,
 	)
@@ -590,8 +625,37 @@ func (e *Exporter) collectDishPowerAccessories(ch chan<- prometheus.Metric, dish
 		dishBatteryIsCharging, prometheus.GaugeValue, flool(battery.GetIsCharging()), e.DishID,
 	)
 	ch <- prometheus.MustNewConstMetric(
-		dishBatteryPowerSource, prometheus.GaugeValue, float64(battery.GetPowerSource()),
-		e.DishID, battery.GetPowerSource().String(),
+		dishBatteryPowerSource, prometheus.GaugeValue, float64(powerSource.GetPowerSource()),
+		e.DishID, powerSource.GetPowerSource().String(),
+	)
+	ch <- prometheus.MustNewConstMetric(
+		dishBatteryAttached, prometheus.GaugeValue, flool(battery.GetBatteryAttached()), e.DishID,
+	)
+	ch <- prometheus.MustNewConstMetric(
+		dishBatteryPowerWatt, prometheus.GaugeValue, float64(battery.GetPowerW()), e.DishID,
+	)
+	ch <- prometheus.MustNewConstMetric(
+		dishBatteryTimeToChargeSeconds, prometheus.GaugeValue, float64(battery.GetTimeToChargeMinutes())*60, e.DishID,
+	)
+	ch <- prometheus.MustNewConstMetric(
+		dishBatteryTimeToEmptySeconds, prometheus.GaugeValue, float64(battery.GetTimeToEmptyMinutes())*60, e.DishID,
+	)
+	ch <- prometheus.MustNewConstMetric(
+		dishBatteryTemperatureCelsius, prometheus.GaugeValue, float64(battery.GetTemperatureC()), e.DishID,
+	)
+
+	usbc := powerSource.GetUsbcStats()
+	ch <- prometheus.MustNewConstMetric(
+		dishUsbcPowerWatt, prometheus.GaugeValue, float64(usbc.GetPowerW()), e.DishID,
+	)
+	ch <- prometheus.MustNewConstMetric(
+		dishUsbcMaxPowerWatt, prometheus.GaugeValue, float64(usbc.GetMaxPowerW()), e.DishID,
+	)
+	ch <- prometheus.MustNewConstMetric(
+		dishUsbcSourceDetected, prometheus.GaugeValue, flool(usbc.GetSourceDetected()), e.DishID,
+	)
+	ch <- prometheus.MustNewConstMetric(
+		dishUsbcSinkDetected, prometheus.GaugeValue, flool(usbc.GetSinkDetected()), e.DishID,
 	)
 
 	upsu := dishStatus.GetUpsuStats()
@@ -728,6 +792,9 @@ func (e *Exporter) collectDishObstructionStatus(ch chan<- prometheus.Metric, dis
 	)
 	ch <- prometheus.MustNewConstMetric(
 		dishProlongedObstructionValid, prometheus.GaugeValue, flool(obstructions.GetAvgProlongedObstructionValid()), e.DishID,
+	)
+	ch <- prometheus.MustNewConstMetric(
+		dishObstructionMapValid, prometheus.GaugeValue, flool(obstructions.GetMapValid()), e.DishID,
 	)
 }
 
@@ -895,9 +962,6 @@ func (e *Exporter) collectDishAlerts(ch chan<- prometheus.Metric, dishStatus *de
 	)
 	ch <- prometheus.MustNewConstMetric(
 		dishSlowEthernetSpeeds, prometheus.GaugeValue, flool(alerts.GetSlowEthernetSpeeds()), e.DishID,
-	)
-	ch <- prometheus.MustNewConstMetric(
-		dishAlertRoaming, prometheus.GaugeValue, flool(alerts.GetRoaming()), e.DishID,
 	)
 	ch <- prometheus.MustNewConstMetric(
 		dishInstallPending, prometheus.GaugeValue, flool(alerts.GetInstallPending()), e.DishID,
@@ -1126,9 +1190,49 @@ func (e *Exporter) collectDishHistory(ch chan<- prometheus.Metric) bool {
 		dishHistoryPowerWattMax, prometheus.GaugeValue, powerMax, e.DishID,
 	)
 
+	e.collectHistoryPowerConsumption(ch, history, sampleRange, latestRange)
 	e.collectHistoryOutages(ch, history)
 
 	return true
+}
+
+// collectHistoryPowerConsumption reports the power_consumption_w ring buffer
+// that firmware 2026.11 added next to power_in. Older firmware leaves it empty,
+// and then nothing is reported.
+func (e *Exporter) collectHistoryPowerConsumption(ch chan<- prometheus.Metric, history *device.DishGetHistoryResponse, sampleRange, latestRange []int) {
+	consumption := history.GetPowerConsumptionW()
+	if len(consumption) == 0 {
+		return
+	}
+
+	if len(latestRange) > 0 && latestRange[0] < len(consumption) {
+		ch <- prometheus.MustNewConstMetric(
+			dishPowerConsumptionWatt, prometheus.GaugeValue, float64(consumption[latestRange[0]]), e.DishID,
+		)
+	}
+
+	var sum, peak float64
+	var n int
+	for _, i := range sampleRange {
+		if i >= len(consumption) {
+			continue
+		}
+		p := float64(consumption[i])
+		sum += p
+		n++
+		if p > peak {
+			peak = p
+		}
+	}
+	if n == 0 {
+		return
+	}
+	ch <- prometheus.MustNewConstMetric(
+		dishHistoryPowerConsumptionWattAvg, prometheus.GaugeValue, sum/float64(n), e.DishID,
+	)
+	ch <- prometheus.MustNewConstMetric(
+		dishHistoryPowerConsumptionWattMax, prometheus.GaugeValue, peak, e.DishID,
+	)
 }
 
 func (e *Exporter) collectHistoryOutages(ch chan<- prometheus.Metric, history *device.DishGetHistoryResponse) {
