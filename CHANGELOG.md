@@ -17,6 +17,8 @@ Upstream changes from [clarkzjw/starlink_exporter](https://github.com/clarkzjw/s
     USB-C power, battery time estimates, battery charge and temperature, and
     power source, battery and USB-C status. A mains-powered dish reports 0
     for the battery panels
+- The Alerts panel is taller (height 11 instead of 8), so its 21 rows stay
+  readable
 
 ## [v0.0.13] — 2026-12-27
 
