@@ -6,6 +6,18 @@ Upstream changes from [clarkzjw/starlink_exporter](https://github.com/clarkzjw/s
 
 ---
 
+## [Unreleased]
+
+- `Starlink-exporter.json` dashboard shows the metrics added in v0.0.13:
+  - Service state: a signal quality graph and the active and inactive
+    anti-rollback versions
+  - Dish state flags: obstruction map not converged, treated as metered, and
+    the two battery radio idle flags
+  - New "Power & battery" row: power consumption (15m window), battery and
+    USB-C power, battery time estimates, battery charge and temperature, and
+    power source, battery and USB-C status. A mains-powered dish reports 0
+    for the battery panels
+
 ## [v0.0.13] — 2026-12-27
 
 - Bump github.com/clarkzjw/starlink-grpc-golang v1.0.20260526 -> the
