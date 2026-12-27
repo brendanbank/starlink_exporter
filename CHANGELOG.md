@@ -6,7 +6,7 @@ Upstream changes from [clarkzjw/starlink_exporter](https://github.com/clarkzjw/s
 
 ---
 
-## [Unreleased]
+## [v0.0.13] — 2026-12-27
 
 - Bump github.com/clarkzjw/starlink-grpc-golang v1.0.20260526 -> the
   2026-12-15 main commit (ba169123), for dish firmware up to
